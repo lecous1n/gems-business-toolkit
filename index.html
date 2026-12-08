@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEMS Business Toolkit</title>
+<meta name="claude:search" content="A phone app for interns of a green innovation hub, built around six entrepreneurial skills called IMPACT. Interns take a 30 statement self scan that reveals a radar of their skills, build a core quadrant with tap to add examples, and explore the learning curve and stretch challenges. Training modules unlock with code words. Bold green and orange tiles with hard shadows, like a sticker book.">
+<meta name="theme-color" content="#024F29">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: a warm, punchy coach in your pocket, made for twenty somethings.
+   IDEA: a sticker book of skills: bold tiles you collect and unlock.
+   PICTURE: the IMPACT letters themselves, big, with a slowly turning orange ring.
+   COLOUR and TYPE: GEMS green fields, deep green hero, orange for letters, numbers and the hard shadow. Helvetica heavy.
+   LAYOUT: one column, app bar on top, two tabs at the bottom, square corners. */
+:root{color-scheme:light;--g:#036A38;--deep:#024F29;--o:#F7941D;--od:#A85A06;--tint:#EEF5F0;--line:#CFE3D6;--ink:#0B0F0C;--muted:#55605A;--bg:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Helvetica,Arial,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.05;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(32px,9vw,46px);font-weight:800}h2{font-size:24px;font-weight:800;color:var(--g)}h3{font-size:18px;color:var(--g)}
+p{margin:0 0 12px}
+.wrap{max-width:720px;margin:0 auto}
+.band{padding:22px 18px}
+.muted{color:var(--muted)}.small{font-size:14px}
+button,.btn{font:inherit;font-weight:800;min-height:48px;padding:10px 18px;border:2px solid var(--ink);background:var(--g);color:#fff;cursor:pointer;border-radius:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.ghost{background:#fff;color:var(--ink)}
+.orange{background:var(--o);color:var(--ink)}
+button:disabled{opacity:.4;box-shadow:none}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+.chip{min-height:40px;padding:6px 12px;font-weight:700;font-size:15px;background:#fff;color:var(--g);border:2px solid var(--g);box-shadow:none}
+.chip:active{transform:scale(.96)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.view{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.85) rotate(-2deg)}70%{transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding:8px 14px;min-height:58px}
+.top img{height:32px;width:auto;display:block}
+.codebtn{margin-left:auto;min-height:40px;padding:6px 14px;font-size:15px;background:var(--o);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.codebtn svg{width:18px;height:18px}
+.sheet{position:fixed;inset:0;z-index:40;display:none}
+.sheet.open{display:block}
+.sheet .dim{position:absolute;inset:0;background:rgba(2,40,20,.55);animation:fade .2s both}
+.sheet .panel{position:relative;background:var(--deep);color:#fff;padding:22px 18px 26px;border-bottom:3px solid var(--o);animation:drop .3s ease both}
+.sheet .panel .wrap{max-width:560px}
+.sheet h2{color:#fff}
+.sheet form{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:6px}
+.sheet input{text-transform:uppercase;letter-spacing:.08em;font-weight:700;border-color:#fff}
+.sheet .msg{min-height:1.5em;margin:10px 0 0;font-weight:700;color:var(--o)}
+.sheet .close{position:absolute;right:14px;top:14px;min-height:40px;padding:4px 12px;background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+@keyframes drop{from{transform:translateY(-100%)}}
+@keyframes fade{from{opacity:0}}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--deep);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 10px;color:#CFE3D6;text-decoration:none;font-size:14px;font-weight:800;border-top:5px solid transparent}
+.tabbar a.on{color:#fff;border-top-color:var(--o);background:rgba(255,255,255,.07)}
+.tabbar a.on svg{color:var(--o)}
+.tabbar svg{width:26px;height:26px}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.qbtn{display:flex;align-items:center;gap:10px;padding:14px;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:#fff;color:var(--g);text-decoration:none;font-weight:800;font-size:18px;transition:transform .1s,box-shadow .1s}
+.qbtn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.qbtn svg{width:30px;height:30px;flex:none;color:var(--o)}
+</style>
+<header class="top"><div class="wrap">
+  <a href="#impact" aria-label="Home"><img src="logo.png" alt="GEMS"></a>
+  <button class="codebtn" id="codeBtn" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5 20 3m-4 4 3 3m-5-1 2 2"/></svg>Code</button>
+</div></header>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="dim" data-close></div>
+  <div class="panel"><div class="wrap">
+    <button class="close" type="button" data-close aria-label="Close">Close</button>
+    <h2 id="sheetT">Got a code word?</h2>
+    <p style="margin:0">Every training ends with one. It opens that module.</p>
+    <form id="codeForm"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code word" aria-label="Code word"><button class="orange">Unlock</button></form>
+    <p class="msg" id="codeMsg" role="status"></p>
+  </div></div>
+</div>
+
+<style>
+.hero{background:var(--deep);color:#fff;position:relative;overflow:hidden;padding-bottom:30px}
+.hero h1{color:#fff;max-width:9em}
+.hero .kick{font-weight:800;color:var(--o);font-size:14px;margin-bottom:8px}
+.hero p{max-width:24em}
+.hero .core{font-weight:700;font-size:18px;margin:14px 0 0}
+.spin{position:absolute;right:-90px;top:-70px;width:280px;height:280px;animation:spin 60s linear infinite;pointer-events:none;opacity:.9}
+.hero>:not(.spin){position:relative;z-index:1}
+.head .spin{opacity:.55}.head>:not(.spin):not(.bigL){position:relative;z-index:1}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:-6px}
+@media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{display:block;position:relative;padding:12px 12px 14px;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);text-decoration:none;color:var(--ink);min-height:150px;animation:pop .45s ease both;animation-delay:var(--d);transition:transform .1s,box-shadow .1s}
+.tile:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.tile .L{display:block;font-size:64px;font-weight:800;line-height:.9;letter-spacing:-.03em}
+.tile b{display:block;font-size:18px;margin-top:6px}
+.tile small{display:block;font-size:13px;line-height:1.3;margin-top:2px}
+.tile .sc{position:absolute;right:10px;top:10px;font-size:15px;font-weight:800;padding:2px 7px;border:2px solid currentColor}
+.v0{background:var(--g);color:#fff}.v0 .L{color:var(--o)}
+.v1{background:var(--o)}.v1 .L{color:var(--ink)}
+.v2{background:#fff}.v2 .L{color:var(--g)}
+.cta{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;background:var(--tint);border:2px solid var(--ink);padding:16px;margin-top:22px;text-decoration:none;color:var(--ink)}
+.cta b{display:block;font-size:19px;color:var(--g)}
+.cta .arrow{font-size:28px;font-weight:800;color:var(--g)}
+.newhere{display:block;margin-top:14px;font-weight:800;color:var(--g)}
+footer{padding:26px 18px 30px;font-size:14px;color:var(--muted)}
+.x{background:#fff;color:var(--muted);border:1px solid var(--line);min-height:40px;padding:6px 10px;font-weight:400;font-size:14px;box-shadow:none}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;font-weight:800;transition:.25s;z-index:50;max-width:90vw;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+
+<style>
+.head{position:relative;overflow:hidden;padding:22px 18px 26px;border-bottom:2px solid var(--ink)}
+.head .kick{font-weight:800;font-size:14px;margin-bottom:6px}
+.head.v0{background:var(--g);color:#fff}.head.v0 h1{color:#fff}.head.v0 .kick{color:var(--o)}
+.head.v1{background:var(--o)}.head.v2{background:var(--tint)}.head.v2 h1{color:var(--g)}
+.bigL{position:absolute;right:-8px;bottom:-34px;font-size:190px;font-weight:800;line-height:1;opacity:.18;pointer-events:none}
+.backlink{display:inline-block;margin-bottom:12px;font-weight:800;text-decoration:none;color:inherit;font-size:15px}
+.ticks{list-style:none;padding:0;margin:0}
+.ticks li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 0;border-bottom:2px solid var(--line)}
+.ticks li::before{content:"";width:16px;height:16px;margin-top:4px;background:var(--o);border:2px solid var(--ink)}
+.meter{height:18px;border:2px solid var(--ink);background:#fff;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:var(--o);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.mods{display:grid;gap:14px}
+.mod{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:14px;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);text-decoration:none;color:var(--ink);background:#fff;animation:pop .4s ease both;animation-delay:var(--d)}
+.mod .n{font-size:44px;font-weight:800;color:var(--o);line-height:.9}
+.mod b{display:block;font-size:19px;color:var(--g);line-height:1.15}
+.mod small{display:block;color:var(--muted);font-size:14px}
+.mod .st{font-size:13px;font-weight:800;padding:4px 8px;border:2px solid var(--ink);white-space:nowrap}
+.mod .st.open{background:var(--g);color:#fff}
+.mod.locked{background:var(--tint)}
+.tools{display:grid;gap:14px}
+.tool{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:14px;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);text-decoration:none;color:var(--ink);animation:pop .4s ease both;animation-delay:var(--d)}
+.tool svg{width:64px;height:64px}
+.tool b{display:block;font-size:19px}
+.tool small{font-size:14px}
+.tool.soon{box-shadow:none;border-style:dashed;background:#fff;color:var(--muted);animation:none}
+.tool.soon b{color:var(--muted)}
+</style>
+
+<style>
+.quad{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);grid-template-rows:auto 26px auto;margin:14px 0 10px}
+.qb{border:2px solid var(--ink);padding:10px;background:#fff;box-shadow:4px 4px 0 var(--line);transition:box-shadow .15s,transform .15s}
+.qb.on{box-shadow:5px 5px 0 var(--o);transform:translate(-1px,-1px)}
+.qb.q{background:var(--tint)}
+.qb label{display:block;font-weight:800;color:var(--g);font-size:17px}
+.qb small{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;line-height:1.3;min-height:2.6em}
+.qb input{padding:8px;border-width:2px}
+.arr{display:flex;align-items:center;justify-content:center;color:var(--o);font-size:22px;font-weight:800}
+.hub{display:flex;align-items:center;justify-content:center}.hub i{width:16px;height:16px;border-radius:50%;border:3px solid var(--o)}
+.panel2{border:2px solid var(--ink);padding:14px;background:#fff;margin-top:12px}
+.panel2 .ask{font-weight:800;margin-bottom:10px}
+.sg{font-size:14px;font-weight:800;color:var(--muted);width:100%;margin-top:6px}
+.help{width:100%;margin-top:14px;background:var(--deep);color:#fff}
+.helpbox{background:var(--tint);border:2px dashed var(--g);padding:14px;margin-top:12px;animation:rise .3s both}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:2px solid var(--line)}
+.checks input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--g)}
+.saved .card{border:2px solid var(--ink);padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#fff;margin-bottom:10px}
+.card b{color:var(--g)}
+</style>
+
+<style>
+.prog{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.prog .bar{flex:1;height:12px;border:2px solid var(--ink);background:#fff}
+.prog .bar i{display:block;height:100%;background:var(--o);transition:width .3s}
+.qcard{border:2px solid var(--ink);box-shadow:6px 6px 0 var(--g);padding:26px 18px;margin:18px 0;min-height:150px;display:flex;align-items:center;font-size:clamp(21px,5.6vw,27px);font-weight:800;line-height:1.2;animation:slide .3s ease both;background:#fff}
+@keyframes slide{from{opacity:0;transform:translateX(40px)}}
+.answers{display:grid;gap:10px}
+.answers button{justify-content:flex-start;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.answers button.on{background:var(--o)}
+.answers button span{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid var(--ink);font-size:14px;margin-right:6px}
+.radar{max-width:330px;margin:8px auto 0}
+.radar svg{width:100%;height:auto;display:block}
+.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:dash 1.4s .2s ease forwards}
+@keyframes dash{to{stroke-dashoffset:0}}
+.fillin{animation:fade 1s .9s both}
+.res{display:grid;grid-template-columns:40px 1fr 48px;gap:10px;align-items:center;padding:8px 0}
+.res .L{font-size:30px;font-weight:800;color:var(--o);line-height:1}
+.res .v{font-weight:800;text-align:right;font-size:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.badge{border:2px solid var(--ink);padding:12px;box-shadow:4px 4px 0 var(--ink)}
+.badge small{display:block;font-weight:800;font-size:13px}
+.badge b{display:block;font-size:22px;line-height:1.1;margin-top:4px}
+</style>
+
+<style>
+.curve{border:2px solid var(--ink);background:var(--tint);padding:8px 8px 0;margin-top:12px}
+.curve svg{width:100%;height:auto;display:block;overflow:visible}
+.range{width:100%;margin:10px 0 14px;accent-color:var(--o);height:32px}
+.stage{border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:#fff}
+.stage .sh{background:var(--g);color:#fff;padding:12px 14px}
+.stage .sh b{display:block;font-size:22px}
+.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.voice{padding:12px 14px}
+.voice small{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.voice.f{background:#fff;color:var(--muted);border-right:2px solid var(--ink)}
+.voice.gr{background:var(--o);color:var(--ink)}
+.voice p{margin:0;font-weight:700;font-size:16px;line-height:1.3}
+.zones{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;margin:12px 0}
+.zones svg{width:120px;height:120px}
+.zbtns{display:grid;gap:8px}
+.zbtns button{justify-content:flex-start;background:#fff;color:var(--ink);min-height:44px;box-shadow:3px 3px 0 var(--ink)}
+.zbtns button.on{background:var(--o)}
+.deck{min-height:200px;margin:16px 0;perspective:900px}
+.chal{border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);background:var(--deep);color:#fff;padding:20px 18px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;animation:flip .5s ease both}
+@keyframes flip{from{transform:rotateY(80deg);opacity:0}}
+.chal .tagl{font-weight:800;font-size:14px;color:var(--o)}
+.chal p{font-size:21px;font-weight:800;line-height:1.25;margin:12px 0}
+.chal.back{background:repeating-linear-gradient(45deg,var(--g) 0 14px,var(--deep) 14px 28px);animation:none;align-items:center;justify-content:center}
+.chal.back span{background:var(--deep);padding:8px 14px;font-weight:800;border:2px solid var(--o)}
+.mine{border-bottom:2px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.mine.done p{text-decoration:line-through;color:var(--muted)}
+.mine p{margin:0;font-weight:700}
+</style>
+
+<main id="app" class="wrap"></main>
+
+<nav class="tabbar" aria-label="Main"><div class="wrap">
+  <a href="#impact" id="tabI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><polygon points="12,7 16.5,9.5 16,15 12,17 8,14 8.5,9.5" fill="currentColor" stroke="none"/></svg>IMPACT</a>
+  <a href="#tools" id="tabO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5"/><rect x="13.5" y="3" width="7.5" height="7.5"/><rect x="3" y="13.5" width="7.5" height="7.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" fill="currentColor"/></svg>Tools</a>
+  <a href="#trainings" id="tabT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/></svg>Trainings</a>
+</div></nav>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+{
+/* ===== RUBEN'S CONTROL PANEL =====
+   openForAll: module ids open for everyone, no code needed ('m1' to 'm5'). The master switch.
+   codes: the code word handed out at each training. Not case sensitive.
+   trainerCode: opens every module on your own phone. */
+const CONFIG = {
+  openForAll: [],
+  codes: { m1: 'MPHAMVU', m2: 'MSIKA', m3: 'NDALAMA', m4: 'PAMODZI', m5: 'TIYENI' },
+  trainerCode: 'GEMSCOACH'
+};
+
+const IMPACT = [
+  { L:'I', id:'initiative', name:'Initiative', me:'I start things without being asked.', mod:'m1', v:0,
+    see:['You start things nobody asked you to','You fix problems you notice, without waiting','When a plan fails, you find another way'] },
+  { L:'M', id:'money', name:'Money', me:'I know what things cost and what I earn.', mod:'m3', v:1,
+    see:['You know what your materials and time cost','You track what you spend and what you earn','You can set a price and explain it'] },
+  { L:'P', id:'partners', name:'Partners', me:'I build relationships that help me.', mod:'m4', v:2,
+    see:['You stay in touch with people who can help','You ask for help and for introductions','You make deals where both sides win'] },
+  { L:'A', id:'attract', name:'Attract', me:'I make people curious about what I offer.', mod:'m2', v:0,
+    see:['You explain your work so people want to know more','You share what you make, online and in person','People come back to you with questions'] },
+  { L:'C', id:'customers', name:'Customers', me:'I talk to customers and close sales.', mod:'m2', v:1,
+    see:['You talk to people who might buy','You ask what they really need before you pitch','You ask for the sale, and ask why after a no'] },
+  { L:'T', id:'test', name:'Test', me:'I try small things and learn from them.', mod:'m5', v:2,
+    see:['You try a small version before going big','You change one thing and try again','You show unfinished work to get feedback early'] }
+];
+
+const MODS = [
+  { id:'m1', n:'1', title:'Lead Yourself', letters:'Initiative', when:'For new interns', tools:['quadrant','scan','mindset'] },
+  { id:'m2', n:'2', title:'Know your customer', letters:'Customers, Attract', when:'January', soon:['Value proposition builder','Business model canvas'] },
+  { id:'m3', n:'3', title:'Show me the money', letters:'Money', when:'March', soon:['Price calculator','Raising capital explorer'] },
+  { id:'m4', n:'4', title:'Go far, go together', letters:'Partners', when:'June', soon:['Supply chain mapper'] },
+  { id:'m5', n:'5', title:'The launch', letters:'Test', when:'October', soon:['Test planner'] }
+];
+
+const TOOLS = {
+  quadrant:{ name:'Core quadrant', line:'Four sides of one quality. Start anywhere.',
+    icon:'<svg viewBox="0 0 64 64"><rect x="4" y="4" width="25" height="25" fill="#036A38" stroke="#0B0F0C" stroke-width="2.5"/><rect x="35" y="4" width="25" height="25" fill="#fff" stroke="#0B0F0C" stroke-width="2.5"/><rect x="4" y="35" width="25" height="25" fill="#fff" stroke="#0B0F0C" stroke-width="2.5"/><rect x="35" y="35" width="25" height="25" fill="#F7941D" stroke="#0B0F0C" stroke-width="2.5"/></svg>' },
+  scan:{ name:'IMPACT self scan', line:'30 statements. Your radar at the end.',
+    icon:'<svg viewBox="0 0 64 64"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#fff" stroke="#0B0F0C" stroke-width="2.5"/><polygon points="32,14 48,24 44,42 32,50 16,40 20,22" fill="#F7941D" stroke="#0B0F0C" stroke-width="2.5"/></svg>' },
+  mindset:{ name:'Mindset', line:'The learning curve and your stretch deck.',
+    icon:'<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" fill="#EEF5F0" stroke="#0B0F0C" stroke-width="2.5"/><path d="M8 52 C20 50 20 22 30 26 S38 46 44 42 S52 16 58 10" fill="none" stroke="#036A38" stroke-width="4"/><circle cx="30" cy="26" r="5" fill="#F7941D" stroke="#0B0F0C" stroke-width="2"/></svg>' }
+};
+
+/* ===== Core quadrants: quality, pitfall (too much of it), challenge (positive opposite of the pitfall), allergy (too much of the challenge) ===== */
+const QUADS = [
+ ['Hard working','Overworking','Rest and delegate','Laziness'],['Persistent','Stubborn','Flexible','Changing your mind all the time'],
+ ['Decisive','Rash','Patience','Passivity'],['Patient','Passive','Decisiveness','Rushing'],
+ ['Caring','Smothering','Letting others do it themselves','Indifference'],['Helpful','Interfering','Letting go','Indifference'],
+ ['Careful','Perfectionism','Pragmatism','Sloppiness'],['Accurate','Nitpicking','Flexibility','Carelessness'],
+ ['Flexible','Changing direction all the time','Consistency','Rigidity'],['Spontaneous','Chaotic','Structure','Rigidity'],
+ ['Organised','Controlling','Spontaneity','Chaos'],['Confident','Arrogant','Humility','Self doubt'],
+ ['Modest','Hiding yourself','Showing yourself','Showing off'],['Calm','Laid back','Drive','Restlessness'],
+ ['Energetic','Restless','Calmness','Sluggishness'],['Ambitious','Ruthless','Consideration for others','Being a pushover'],
+ ['Direct','Blunt','Tact','Beating around the bush'],['Tactful','Vague','Directness','Bluntness'],
+ ['Creative','Scattered','Discipline','Rigidity'],['Focused','Tunnel vision','Openness','Distraction'],
+ ['Curious','Easily distracted','Focus','Narrow mindedness'],['Independent','Lone wolf','Teamwork','Dependence'],
+ ['Team player','Losing yourself in the group','Independence','Isolation'],['Optimistic','Naive','Realism','Pessimism'],
+ ['Realistic','Pessimistic','Optimism','Naivety'],['Critical','Fault finding','Appreciation','Gullibility'],
+ ['Sociable','Talking over others','Listening','Staying silent'],['Good listener','Never speaking up','Speaking up','Talking over others'],
+ ['Generous','Wasteful','Saving','Stinginess'],['Careful with money','Stingy','Generosity','Wastefulness'],
+ ['Brave','Reckless','Caution','Fearfulness'],['Cautious','Fearful','Courage','Recklessness'],
+ ['Enthusiastic','Overselling','Being measured','Dullness'],['Respectful','Too submissive','Assertiveness','Aggressiveness'],
+ ['Assertive','Aggressive','Gentleness','Submissiveness'],['Responsible','Taking everything on yourself','Trusting others','Irresponsibility'],
+ ['Fast','Hasty','Thoroughness','Slowness'],['Thorough','Slow','Speed','Hastiness'],
+ ['Taking charge','Bossy','Serving others','Passivity'],['Trusting','Gullible','Healthy scepticism','Suspicion'],
+ ['Disciplined','Rigid','Flexibility','Lack of structure'],['Kind','Pleasing everyone','Saying no','Harshness'],
+ ['Practical','Acting without a plan','Thinking ahead','Overthinking'],['Analytical','Overthinking','Taking action','Acting without thinking'],
+ ['Proactive','Taking over','Giving others space','Passivity'],['Loyal','Blind loyalty','Independent judgement','Disloyalty'],
+ ['Honest','Hurtful','Sensitivity','White lies'],['Competitive','Always needing to win','Cooperation','Giving in'],
+ ['Cooperative','Giving in','Standing your ground','Always needing to win'],['Humble','Invisible','Self promotion','Bragging'],
+ ['Funny','Clowning around','Seriousness','Grimness'],['Serious','Heaviness','Lightness','Clowning around'],
+ ['Empathetic','Carrying everyone\'s problems','Boundaries','Coldness'],['Principled','Dogmatic','Open mindedness','Spinelessness'],
+ ['Open minded','Spineless','Firm beliefs','Dogmatism'],['Visionary','Head in the clouds','Down to earth','Lack of imagination'],
+ ['Down to earth','Lack of imagination','Vision','Head in the clouds'],['Persuasive','Pushy','Letting others decide','Indifference'],
+ ['Driven','Workaholic','Balance','Laziness'],['Reliable','Inflexible','Flexibility','Unreliability'],
+ ['Sensitive','Easily hurt','Resilience','Insensitivity'],['Resilient','Insensitive','Sensitivity','Being easily hurt'],
+ ['Entrepreneurial','Taking too many risks','Prudence','Over caution'],['Inspiring','Dominating the room','Giving others the stage','Invisibility'],
+ ['Supportive','Doing other people\'s work','Letting others learn','Neglect'],['Welcoming','Overextending yourself','Protecting your time','Unfriendliness'],
+ ['Logical','Cold','Feeling','Sentimentality'],['Passionate','Overreacting','Objectivity','Coldness'],
+ ['Punctual','Rigid about time','Flexibility','Lateness'],['Grateful','Settling for less','Ambition','Greed'],
+ ['Committed','Unable to quit','Letting go','Giving up easily'],['Easy going','Careless','Commitment','Strictness'],
+ ['Strict','Harsh','Mildness','Being too soft'],['Gentle','Being too soft','Firmness','Harshness'],
+ ['Problem solver','Fixing everything for others','Letting others find solutions','Indifference'],['Detail oriented','Losing the big picture','Big picture thinking','Vagueness'],
+ ['Big picture thinker','Vague','Attention to detail','Nitpicking'],['Innovative','Chasing every new idea','Sticking with what works','Stagnation'],
+ ['Steady','Stagnation','Innovation','Chasing every new idea'],['Peacemaker','Avoiding conflict','Addressing issues','Aggression'],
+ ['Fair','Rigid rules','Mercy','Favouritism'],['Quick learner','Jumping to the next thing','Depth','Slowness'],
+ ['Multitasker','Doing too much at once','Focus','Tunnel vision'],['Planner','Overplanning','Improvisation','Chaos'],
+ ['Thoughtful','Slow to act','Spontaneity','Thoughtlessness'],['Selfless','Self neglect','Self care','Selfishness'],
+ ['Good negotiator','Squeezing others','Generosity','Being taken advantage of'],['Sharing','Giving everything away','Keeping something for yourself','Greed'],
+ ['Determined','Obsessed','Letting go','Giving up easily'],['Humorous','Not taking things seriously','Seriousness','Grimness'],
+ ['Adventurous','Reckless','Caution','Fearfulness'],['Talkative','Dominating conversations','Listening','Silence']
+];
+const QF = [['q','Quality','What you do without effort. Others notice it first.'],
+            ['p','Pitfall','Your quality, turned up too loud.'],
+            ['c','Challenge','The positive opposite of your pitfall.'],
+            ['a','Allergy','Too much of your challenge. It irritates you in others.']];
+const ASK = { q:'What do friends or family come to you for?', p:'What happens when you do your quality too much?',
+  c:'What is the positive opposite of your pitfall?', a:'What irritates you in others? Often it is too much of your challenge.' };
+const KEYS = ['q','p','c','a'];
+
+/* ===== IMPACT self scan: 5 statements per letter, mixed, some reversed (r) ===== */
+const ITEMS = {
+ I1:['I','I start things without waiting for someone to ask me.'],I2:['I','When I notice a problem, I try to fix it myself first.'],
+ I3:['I','I wait for clear instructions before I begin.',1],I4:['I','I come up with new things to try, at work or at home.'],
+ I5:['I','When a plan fails, I quickly look for another way.'],
+ M1:['M','I know what the things I use every week cost.'],M2:['M','I write down what I spend and what I earn.'],
+ M3:['M','Before I buy something, I compare prices.'],M4:['M','I find it hard to decide what price to ask.',1],
+ M5:['M','When I sell something, I know what I earned after costs.'],
+ P1:['P','I keep in touch with people who could help me later.'],P2:['P','I ask others for help when I get stuck.'],
+ P3:['P','I prefer to do everything on my own.',1],P4:['P','I introduce myself to people outside my usual circle.'],
+ P5:['P','When I work with someone, I make sure they gain something too.'],
+ A1:['A','I explain my work in a way that makes people curious.'],A2:['A','I share what I make or do, online or in person.'],
+ A3:['A','People ask me for more information after I talk about my ideas.'],A4:['A','I feel shy talking about my own work.',1],
+ A5:['A','Before I present something, I think about what will catch attention.'],
+ C1:['C','I talk to the people who might buy or use what I make.'],C2:['C','I ask people what they need before I suggest something.'],
+ C3:['C','I ask people to pay for what I offer.'],C4:['C','I avoid asking people for money or a decision.',1],
+ C5:['C','When someone says no, I ask why.'],
+ T1:['T','I try a small version of an idea before I go big.'],T2:['T','When something does not work, I change one thing and try again.'],
+ T3:['T','I wait until something is perfect before I show it.',1],T4:['T','I ask for feedback on unfinished work.'],
+ T5:['T','I keep track of what I tried and what I learned.']
+};
+const ORDER = ['I1','C1','M1','A1','T1','P1','A2','P2','T3','I2','M2','C2','M4','T2','C3','P3','I3','A3','C4','A4','I4','T4','P4','M3','P5','I5','A5','M5','C5','T5'];
+const SCALE = ['Never','Rarely','Sometimes','Often','Always'];
+
+/* ===== Mindset ===== */
+const STAGES = [
+ ['Start','Everything is new and exciting.','This should be easy.','I have a lot to learn. Let\'s go.'],
+ ['First try','Your first attempt is clumsy.','See? I am not good at this.','First tries are supposed to be rough.'],
+ ['The dip','Progress feels slow. Most people quit here.','Maybe this is not for me.','This is exactly where skills are made.'],
+ ['Breakthrough','It starts to click.','I was just lucky.','Practice works. What is next?'],
+ ['Flow','You do it without thinking.','I am a natural.','Time to teach it, and stretch again.']
+];
+const ZONES = [['Comfort','Easy wins. Good for a start.'],['Stretch','Slightly scary. This is where you grow.'],['Bold','Big step. Do it with a buddy.']];
+const CHALLENGES = {
+ I:[['Fix one small thing in the Hub that nobody asked you to.','Volunteer for a task in the next team meeting.'],
+    ['Start a mini project this week and tell one colleague about it.','Propose one improvement to your supervisor, with a plan.'],
+    ['Organise something for others: a demo, a clean up or a meetup.','Start selling something small this month, even if it is not perfect.']],
+ M:[['Write down everything you spend for three days.','Find the price of three materials you use in the Hub.'],
+    ['Work out the full cost of one product made in the Hub.','Keep a cash book for two weeks.'],
+    ['Sell something and work out your real profit.','Ask someone who runs a business how they set their prices.']],
+ P:[['Thank someone who helped you this month, and tell them how it helped.','Ask a colleague what they are working on, and just listen.'],
+    ['Ask someone for an introduction to a person you want to meet.','Have tea with someone outside your field.'],
+    ['Visit a supplier or a business and ask how their chain works.','Propose a small collaboration to another intern or a local business.']],
+ A:[['Post one photo of your work with one clear sentence.','Explain your project to a friend in one minute.'],
+    ['Write your idea in one sentence and test it on three people.','Share your work in a group chat and ask for reactions.'],
+    ['Pitch your idea to someone you do not know.','Present your work at a Hub meeting.']],
+ C:[['Ask one person what they would need from a product like yours.','Watch a seller at the market for ten minutes. What makes people buy?'],
+    ['Have three conversations with possible customers this week.','Ask someone what they paid last time for something similar.'],
+    ['Ask someone to pay for something you offer.','Ask a customer who said no what would change their mind.']],
+ T:[['Change one small thing in how you work and see what happens.','Ask one person for feedback on something unfinished.'],
+    ['Make a rough first version of an idea in one day.','Try two ways of doing the same task and compare.'],
+    ['Run a test in the real world for less than 5,000 kwacha.','Show an unfinished product to a possible customer.']]
+};
+
+/* ===== state, saved on this phone only ===== */
+const KEY = 'gemsToolkit.v1';
+const blank = () => ({ unlocked:[], trainer:false, quads:[], draft:{q:'',p:'',c:'',a:''}, checks:[false,false,false],
+  run:null, results:[], proof:'', challenges:[] });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); S = Object.assign(blank(), o); if (!Array.isArray(S.results)) S.results = []; } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const isOpen = id => S.trainer || CONFIG.openForAll.includes(id) || S.unlocked.includes(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const nice = iso => { if (!iso) return ''; const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString('en-GB',{day:'numeric',month:'long'}); };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+const ringSVG = `<svg class="spin" viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="120" fill="none" stroke="#F7941D" stroke-width="6" stroke-dasharray="40 18"/><circle cx="140" cy="140" r="84" fill="none" stroke="#F7941D" stroke-width="3" opacity=".6"/><circle cx="140" cy="260" r="12" fill="#F7941D"/></svg>`;
+const latest = () => S.results[S.results.length - 1];
+const back = (to, label) => `<a class="backlink" href="#${to}">&#8249; ${label}</a>`;
+
+/* ===== views ===== */
+function impact(){
+  const r = latest();
+  return `
+  <section class="band hero">${ringSVG}
+    <div class="kick">GEMS Business Toolkit</div>
+    <h1>Build your IMPACT</h1>
+    <p class="core">Six skills every entrepreneur needs.</p>
+  </section>
+  <section class="band" style="padding-top:26px">
+    <div class="tiles">${IMPACT.map((x,i) => `<a class="tile v${x.v}" href="#${x.id}" style="--d:${i*60}ms">
+      ${r ? `<span class="sc">${r.s[x.L]}</span>` : ''}<span class="L">${x.L}</span><b>${x.name}</b><small>${x.me}</small></a>`).join('')}</div>
+    ${isOpen('m1')
+      ? `<a class="cta" href="#scan"><span><b>${r ? 'Scan yourself again' : 'Take the IMPACT self scan'}</b>${r ? 'Last taken ' + nice(r.date) + '. See how you grew.' : '30 statements, about 4 minutes. See where you stand.'}</span><span class="arrow">&rarr;</span></a>`
+      : `<a class="cta" href="#" data-act="code"><span><b>Unlock your self scan</b>Use the code word from Lead Yourself.</span><span class="arrow">&rarr;</span></a>`}
+    <div class="quick"><a class="qbtn" href="#tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5"/><rect x="13.5" y="3" width="7.5" height="7.5"/><rect x="3" y="13.5" width="7.5" height="7.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" fill="currentColor"/></svg>All tools</a><a class="qbtn" href="#trainings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/></svg>Trainings</a></div>
+    <a class="newhere" href="#about">New here? Start with this &rarr;</a>
+  </section>
+  ${footer()}`;
+}
+
+function about(){
+  return `
+  <section class="head v2">${back('impact','IMPACT')}
+    <div class="kick" style="color:var(--od)">Start here</div><h1>Welcome to your toolkit</h1>
+  </section>
+  <section class="band">
+    <p>This toolkit is yours. Every training adds tools you can use again and again: in the Hub now, and later in your own business.</p>
+    <p><b>IMPACT</b> is the set of six skills every entrepreneur needs: Initiative, Money, Partners, Attract, Customers and Test. Skills, not knowledge. You build them by doing.</p>
+    <h2>Initiative runs through everything</h2>
+    <p>Every training ends with something you start yourself. Nobody will ask you to. That is the point.</p>
+    <h2>Put it on your home screen</h2>
+    <p>In Chrome, tap the three dots &#8942; and choose <b>Add to Home screen</b>. After the first open it also works without data.</p>
+    <p class="small muted">Your answers live on this phone only. If you clear your browser data, they are gone.</p>
+  </section>`;
+}
+
+function letter(x){
+  const r = latest(), m = MODS.find(m => m.id === x.mod);
+  return `
+  <section class="head v${x.v}">${back('impact','IMPACT')}<span class="bigL">${x.L}</span>
+    <div class="kick">IMPACT skill</div><h1>${x.name}</h1><p style="margin:0;font-size:18px;font-weight:700">${x.me}</p>
+  </section>
+  <section class="band">
+    ${r ? `<h3>Your score</h3><div class="meter"><i style="--w:${r.s[x.L]}%"></i></div><p class="small muted">${r.s[x.L]} out of 100, from your self scan on ${nice(r.date)}.</p>` : ''}
+    <h2 style="margin-top:8px">You see it when</h2>
+    <ul class="ticks">${x.see.map(s => `<li>${s}</li>`).join('')}</ul>
+    <h2 style="margin-top:22px">Where you train it</h2>
+    <div class="mods">${modCard(m, 0)}</div>
+    ${x.L !== 'I' ? `<p class="small muted" style="margin-top:14px">Initiative is trained in every module.</p>` : ''}
+  </section>`;
+}
+
+function modCard(m, i){
+  const open = isOpen(m.id);
+  return `<a class="mod ${open ? '' : 'locked'}" href="#${m.id}" style="--d:${i*70}ms"><span class="n">${m.n}</span>
+    <span><b>${m.title}</b><small>${m.letters} &middot; ${m.when}</small></span>
+    <span class="st ${open ? 'open' : ''}">${open ? 'Open' : 'Locked'}</span></a>`;
+}
+
+function trainings(){
+  return `
+  <section class="head v0">${ringSVG}
+    <div class="kick">Trainings</div><h1>Your modules</h1><p style="margin:0">Each training opens a module with its tools.</p>
+  </section>
+  <section class="band"><div class="mods">${MODS.map(modCard).join('')}</div>
+    <p style="margin-top:20px"><button class="orange" data-act="code">Enter a code word</button></p>
+  </section>
+  ${footer()}`;
+}
+
+function toolCards(m){
+  const open = isOpen(m.id);
+  return m.tools ? m.tools.map((t,i) => { const T = TOOLS[t];
+      return open ? `<a class="tool" href="#${t}" style="--d:${i*80}ms">${T.icon}<span><b>${T.name}</b><small>${T.line}</small></span></a>`
+                  : `<div class="tool soon">${T.icon}<span><b>${T.name}</b><small>Opens with the code word</small></span></div>`; }).join('')
+    : m.soon.map(t => `<div class="tool soon"><svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" fill="none" stroke="#55605A" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M24 30v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#55605A" stroke-width="3"/><rect x="20" y="30" width="24" height="18" fill="#55605A"/></svg><span><b>${t}</b><small>Planned, to be confirmed</small></span></div>`).join('');
+}
+function toolsView(){
+  return `
+  <section class="head v0">${ringSVG}
+    <div class="kick">All tools</div><h1>Your toolbox</h1><p style="margin:0">Every tool from every training, in one place.</p>
+  </section>
+  <section class="band">${MODS.map(m => `<h3 style="margin:${m.n === '1' ? 0 : 26}px 0 12px"><span style="color:var(--o)">${m.n}</span> ${m.title}</h3><div class="tools">${toolCards(m)}</div>`).join('')}
+    <p style="margin-top:24px"><button class="orange" data-act="code">Enter a code word</button></p>
+  </section>`;
+}
+function module(m){
+  const open = isOpen(m.id), letters = IMPACT.filter(x => x.mod === m.id), tools = toolCards(m);
+  return `
+  <section class="head v0">${back('trainings','Trainings')}<span class="bigL">${m.n}</span>
+    <div class="kick">Module ${m.n} &middot; ${m.when}</div><h1>${m.title}</h1>
+    <p style="margin:0">${letters.length ? 'Trains ' + letters.map(x => x.name).join(' and ') : 'Trains Initiative'}${m.id !== 'm1' ? ', with Initiative throughout' : ''}.</p>
+  </section>
+  <section class="band">
+    <h2>Tools</h2>
+    <div class="tools">${tools}</div>
+    ${open ? '' : `<p style="margin-top:20px"><button class="orange" data-act="code">Enter the code word</button></p>`}
+  </section>`;
+}
+
+function footer(){
+  return `<footer>
+    <p>Your answers stay on this phone. Nothing is sent anywhere.</p>
+    ${S.trainer ? '<p><b style="color:var(--g)">Trainer mode is on.</b> Every module is open on this phone.</p><p><button class="ghost" data-act="untrainer">Leave trainer mode</button></p>' : ''}
+    <p><button class="x" data-act="wipe">Clear all my answers</button></p>
+  </footer>`;
+}
+
+/* ----- core quadrant ----- */
+let qActive = 'q', qEx = [], qHelp = false;
+const STOP = ['being','others','other','everything','yourself','about','with','your','there','their','what','when','things','people','someone','time','the','too','much','all','for','not','own'];
+const norm = s => String(s).toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+function near(a, b){
+  a = norm(a); b = norm(b); if (a.length < 3 || b.length < 3) return false;
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+  const w = s => s.split(' ').filter(x => x.length > 3 && !STOP.includes(x));
+  return w(a).some(x => w(b).some(y => x.slice(0,5) === y.slice(0,5)));
+}
+function examples(k){
+  const col = [...new Set(QUADS.map(r => r[KEYS.indexOf(k)]))];
+  for (let i = col.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [col[i], col[j]] = [col[j], col[i]]; }
+  return col.slice(0, 10);
+}
+function helpFor(){
+  const d = S.draft, filled = KEYS.filter(k => d[k].trim()), out = {};
+  KEYS.filter(k => !d[k].trim()).forEach(k => {
+    const i = KEYS.indexOf(k), score = {};
+    QUADS.forEach(r => { let s = 0; filled.forEach(f => { if (near(d[f], r[KEYS.indexOf(f)])) s++; }); if (s) score[r[i]] = (score[r[i]] || 0) + s; });
+    out[k] = Object.entries(score).sort((x,y) => y[1]-x[1]).slice(0,5).map(x => x[0]);
+  });
+  return { filled, out };
+}
+function panelHTML(){
+  const f = QF.find(x => x[0] === qActive);
+  let h = `<div class="panel2"><div class="ask">${f[1]}: ${ASK[qActive]}</div>
+    <div class="row">${qEx.map(v => `<button class="chip" data-act="fill" data-f="${qActive}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+    <button class="chip" data-act="shuffle" style="border-style:dashed">More examples</button></div></div>`;
+  h += `<button class="help" data-act="help" aria-expanded="${qHelp}">${qHelp ? 'Hide help' : 'Help me fill the rest'}</button>`;
+  if (qHelp) {
+    const { filled, out } = helpFor();
+    if (!filled.length) h += `<div class="helpbox">Fill in one box first. Then I can suggest words for the others.</div>`;
+    else if (!Object.keys(out).length) h += `<div class="helpbox">All four boxes are filled. Check below if it holds.</div>`;
+    else h += `<div class="helpbox"><b>Words that could fit, based on what you wrote:</b>${Object.keys(out).map(k => `<div class="row"><span class="sg">${QF.find(x => x[0] === k)[1]}</span>${out[k].length ? out[k].map(v => `<button class="chip" data-act="fill" data-f="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join('') : `<span class="small muted">No match in our list. ${ASK[k]}</span>`}</div>`).join('')}</div>`;
+  }
+  return h;
+}
+function qText(q){ return `My core quadrant\nQuality: ${q.q}\nPitfall: ${q.p}\nChallenge: ${q.c}\nAllergy: ${q.a}\n\nMade with the GEMS Business Toolkit`; }
+function quadrant(){
+  if (!qEx.length) qEx = examples(qActive);
+  const d = S.draft, all = KEYS.every(k => d[k].trim());
+  const box = k => { const f = QF.find(x => x[0] === k);
+    return `<div class="qb ${k} ${k === qActive ? 'on' : ''}" id="b_${k}"><label for="f_${k}">${f[1]}</label><small>${f[2]}</small><input id="f_${k}" data-f="${k}" value="${esc(d[k])}" autocomplete="off" placeholder="Tap to start"></div>`; };
+  const checks = ['Is the pitfall really too much of the quality?','Is the challenge the positive opposite of the pitfall?','Is the allergy too much of the challenge?'];
+  return `
+  <section class="band">
+    ${backTool()}
+    <h1 style="color:var(--g)">Core quadrant</h1>
+    <p>Four sides of one quality. None of them is bad: together they are you. Tap any box to start there.</p>
+    <div class="quad">
+      ${box('q')}<div class="arr" aria-hidden="true">&rarr;</div>${box('p')}
+      <div class="arr" aria-hidden="true">&uarr;</div><div class="hub"><i></i></div><div class="arr" aria-hidden="true">&darr;</div>
+      ${box('a')}<div class="arr" aria-hidden="true">&larr;</div>${box('c')}
+    </div>
+    <div id="qpanel">${panelHTML()}</div>
+    <div id="checks" ${all ? '' : 'hidden'}>
+      <h3 style="margin-top:20px">Does it hold?</h3>
+      <div class="checks">${checks.map((c,i) => `<label><input type="checkbox" data-act="check" data-i="${i}" ${S.checks[i] ? 'checked' : ''}>${c}</label>`).join('')}</div>
+    </div>
+    <div class="row" style="margin-top:18px"><button data-act="saveq">Save quadrant</button><button class="ghost" data-act="clearq">New one</button></div>
+  </section>
+  <section class="band" style="background:var(--tint)">
+    <h2>My quadrants</h2>
+    ${S.quads.length ? `<div class="saved">${S.quads.map((q,i) => `<div class="card"><div><b>${esc(q.q)}</b> &middot; ${esc(q.p)} &middot; ${esc(q.c)} &middot; ${esc(q.a)}<br><span class="small muted">${nice(q.date)}</span></div>
+      <div class="row"><button class="x" data-act="loadq" data-i="${i}">Open</button><button class="x" data-act="delq" data-i="${i}" aria-label="Delete">&times;</button></div></div>`).join('')}</div>
+      <a class="btn" href="https://wa.me/?text=${encodeURIComponent(qText(S.quads[0]))}" target="_blank" rel="noopener">Share my latest on WhatsApp</a>`
+    : '<p class="muted">Nothing saved yet. Your quadrants will appear here.</p>'}
+    <p class="small muted" style="margin-top:16px">Model by Daniel Ofman.</p>
+  </section>`;
+}
+
+/* ----- IMPACT self scan ----- */
+function scoreRun(a){
+  const s = {};
+  IMPACT.forEach(x => { const ids = ORDER.filter(id => ITEMS[id][0] === x.L);
+    const avg = ids.reduce((t,id) => t + (ITEMS[id][2] ? 6 - a[id] : a[id]), 0) / ids.length;
+    s[x.L] = Math.round((avg - 1) / 4 * 100); });
+  return s;
+}
+function radarSVG(s, prev){
+  const cx = 150, cy = 150, R = 100, pt = (i, v) => { const a = -Math.PI/2 + i * Math.PI/3; return [cx + Math.cos(a)*R*v, cy + Math.sin(a)*R*v]; };
+  const poly = vals => vals.map((v,i) => pt(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
+  let g = '';
+  for (let l = 1; l <= 4; l++) g += `<polygon points="${poly(Array(6).fill(l/4))}" fill="none" stroke="#CFE3D6" stroke-width="1.5"/>`;
+  IMPACT.forEach((x,i) => { const [px,py] = pt(i,1); g += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#CFE3D6" stroke-width="1.5"/>`;
+    const [lx,ly] = pt(i,1.2); g += `<text x="${lx}" y="${ly + 9}" text-anchor="middle" font-size="26" font-weight="800" fill="#F7941D" stroke="#0B0F0C" stroke-width=".8">${x.L}</text>`; });
+  if (prev) g += `<polygon points="${poly(IMPACT.map(x => prev[x.L] / 100))}" fill="none" stroke="#55605A" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const pts = poly(IMPACT.map(x => Math.max(.04, s[x.L] / 100)));
+  g += `<polygon class="fillin" points="${pts}" fill="rgba(247,148,29,.35)"/><polygon class="draw" points="${pts}" fill="none" stroke="#036A38" stroke-width="4" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Radar chart of your IMPACT scores">${g}</svg>`;
+}
+function scan(){
+  const run = S.run, r = latest();
+  if (run) {
+    const id = ORDER[run.i], cur = run.a[id];
+    return `<section class="band">
+      <div class="prog"><button class="x" data-act="qback" ${run.i ? '' : 'disabled'} aria-label="Previous statement">&#8249;</button><span class="bar"><i style="width:${run.i / ORDER.length * 100}%"></i></span><span>${run.i + 1} / ${ORDER.length}</span></div>
+      <div class="qcard" key="${id}">${ITEMS[id][1]}</div>
+      <div class="answers">${SCALE.map((t,n) => `<button class="${cur === n + 1 ? 'on' : ''}" data-act="ans" data-n="${n + 1}"><span>${n + 1}</span>${t}</button>`).join('')}</div>
+      <p class="small muted" style="margin-top:14px">Answer how you act now, not how you want to act.</p>
+      <p><button class="x" data-act="quit">Stop and come back later</button></p>
+    </section>`;
+  }
+  if (!r) return `
+    <section class="head v0">${backTool()}<span class="bigL">?</span>
+      <div class="kick">Self scan</div><h1>Where do you stand?</h1>
+      <p style="margin:0">30 statements about what you actually do. About 4 minutes. Your IMPACT radar appears at the end.</p>
+    </section>
+    <section class="band">
+      <ul class="ticks"><li>There are no right answers, only honest ones.</li><li>Answer how you act now, not how you want to act.</li><li>Your result stays on this phone.</li></ul>
+      <p style="margin-top:20px"><button class="orange" data-act="startrun">Start the scan</button></p>
+    </section>`;
+  const prev = S.results.length > 1 ? S.results[S.results.length - 2].s : null;
+  const sorted = [...IMPACT].sort((a,b) => r.s[b.L] - r.s[a.L]), top = sorted[0], low = sorted[5];
+  const lm = MODS.find(m => m.id === low.mod);
+  return `
+  <section class="band">
+    ${backTool()}
+    <h1 style="color:var(--g)">Your IMPACT</h1>
+    <p class="muted" style="margin:0">Self scan of ${nice(r.date)}${prev ? '. Dashed line: your previous scan.' : ''}</p>
+    <div class="radar">${radarSVG(r.s, prev)}</div>
+    <div class="two">
+      <div class="badge" style="background:var(--o)"><small>Closest to you</small><b>${top.name}</b></div>
+      <div class="badge"><small>Next to grow</small><b>${low.name}</b></div>
+    </div>
+    ${IMPACT.map(x => `<div class="res"><span class="L">${x.L}</span><div><b>${x.name}</b><div class="meter" style="margin:2px 0 0"><i style="--w:${r.s[x.L]}%"></i></div></div><span class="v">${r.s[x.L]}${prev ? `<br><small class="muted" style="font-size:12px">${r.s[x.L] - prev[x.L] >= 0 ? '+' : ''}${r.s[x.L] - prev[x.L]}</small>` : ''}</span></div>`).join('')}
+  </section>
+  <section class="band" style="background:var(--tint)">
+    <h2>Prove it</h2>
+    <p>No example, no high score. When did you last show <b>${top.name}</b>? What did you do, and what happened?</p>
+    <textarea id="proof" placeholder="Last month I...">${esc(S.proof)}</textarea>
+    <p class="small muted" style="margin-top:6px">Saved automatically. Bring it to your One on One.</p>
+    <p style="margin-top:14px"><b>${low.name}</b> grows in <a href="#${lm.id}" style="color:var(--g);font-weight:800">${lm.title}</a>.</p>
+    <p><button class="ghost" data-act="startrun">Scan again</button></p>
+  </section>`;
+}
+
+/* ----- mindset ----- */
+let zone = 1, card = null, cf = 0, cv = 0;
+const CURVE = 'M10,150 C50,146 60,50 100,58 S140,128 175,120 S250,40 310,14';
+function stageOf(v){ return Math.min(4, Math.floor(v / 20)); }
+function stageHTML(i){ const s = STAGES[i];
+  return `<div class="sh"><small style="color:var(--o);font-weight:800">Stage ${i + 1} of 5</small><b>${s[0]}</b>${s[1]}</div>
+    <div class="voices"><div class="voice f"><small>Fixed voice</small><p>&ldquo;${s[2]}&rdquo;</p></div><div class="voice gr"><small>Growth voice</small><p>&ldquo;${s[3]}&rdquo;</p></div></div>`; }
+function zonesSVG(){
+  const c = ['#036A38','#F7941D','#024F29'];
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="${zone === 2 ? '#024F29' : '#fff'}" stroke="#0B0F0C" stroke-width="2.5"/>
+    <circle cx="60" cy="60" r="38" fill="${zone === 1 ? '#F7941D' : '#fff'}" stroke="#0B0F0C" stroke-width="2.5"/>
+    <circle cx="60" cy="60" r="20" fill="${zone === 0 ? '#036A38' : '#EEF5F0'}" stroke="#0B0F0C" stroke-width="2.5"/></svg>`;
+}
+function cardHTML(){
+  if (!card) return `<div class="chal back"><span>Draw a card</span></div>`;
+  const x = IMPACT.find(i => i.L === card.L);
+  return `<div class="chal" key="${cf}"><span class="tagl">${ZONES[card.z][0]} &middot; ${x.name}</span><p>${esc(card.t)}</p>
+    <div class="row"><button class="orange" data-act="accept">I'm in</button><button class="ghost" data-act="draw">Another one</button></div></div>`;
+}
+function mindset(){
+  return `
+  <section class="head v0">${backTool()}
+    <div class="kick">Mindset</div><h1>Everyone has two voices</h1>
+    <p style="margin:0">A fixed voice and a growth voice. The question is which one you listen to.</p>
+  </section>
+  <section class="band">
+    <h2>The learning curve</h2>
+    <p>Every new skill follows this curve. Drag along it and hear both voices.</p>
+    <div class="curve"><svg viewBox="0 0 320 170" aria-hidden="true">
+      <path d="${CURVE}" fill="none" stroke="#036A38" stroke-width="5" stroke-linecap="round" id="cpath"/>
+      <text x="12" y="168" font-size="12" font-weight="800" fill="#55605A">start</text><text x="248" y="22" font-size="12" font-weight="800" fill="#55605A" text-anchor="middle">flow</text>
+      <text x="175" y="146" font-size="12" font-weight="800" fill="#55605A" text-anchor="middle">the dip</text>
+      <circle id="cdot" r="11" fill="#F7941D" stroke="#0B0F0C" stroke-width="2.5" cx="10" cy="150"/></svg></div>
+    <input type="range" class="range" id="crange" min="0" max="99" value="${cv}" aria-label="Move along the learning curve">
+    <div class="stage" id="stage">${stageHTML(stageOf(cv))}</div>
+  </section>
+  <section class="band" style="background:var(--tint)">
+    <h2>Your stretch deck</h2>
+    <p>Growth happens just outside your comfort zone. Pick your zone and draw a challenge.</p>
+    <div class="zones">${zonesSVG()}<div class="zbtns">${ZONES.map((z,i) => `<button class="${zone === i ? 'on' : ''}" data-act="zone" data-i="${i}" aria-pressed="${zone === i}">${z[0]}</button>`).join('')}</div></div>
+    <p class="small"><b>${ZONES[zone][0]}:</b> ${ZONES[zone][1]}</p>
+    <div class="deck" id="deck">${cardHTML()}</div>
+    ${card ? '' : `<button data-act="draw" style="width:100%">Draw a card</button>`}
+  </section>
+  <section class="band">
+    <h2>My challenges</h2>
+    ${S.challenges.length ? S.challenges.map((c,i) => `<div class="mine ${c.done ? 'done' : ''}"><p>${esc(c.t)}<br><span class="small muted" style="font-weight:400">${ZONES[c.z][0]} &middot; ${IMPACT.find(x => x.L === c.L).name}</span></p>
+      <button class="x" data-act="donec" data-i="${i}">${c.done ? 'Undo' : 'Done'}</button><button class="x" data-act="delc" data-i="${i}" aria-label="Delete">&times;</button></div>`).join('')
+      : '<p class="muted">No challenges yet. Draw your first card above.</p>'}
+  </section>`;
+}
+function moveDot(v){
+  const p = $('cpath'), d = $('cdot'); if (!p || !d) return;
+  const L = p.getTotalLength(), pt = p.getPointAtLength(L * v / 99);
+  d.setAttribute('cx', pt.x); d.setAttribute('cy', pt.y);
+  const st = $('stage'), i = stageOf(v);
+  if (st.dataset.i !== String(i)) { st.dataset.i = i; st.innerHTML = stageHTML(i); }
+}
+
+/* ===== router ===== */
+const TOOLV = { quadrant, scan, mindset };
+let lastView = null, prevView = null;
+const BACKS = { tools:'All tools', m1:'Lead Yourself', impact:'IMPACT', trainings:'Trainings' };
+const backTool = () => { const to = BACKS[prevView] ? prevView : 'm1'; return back(to, BACKS[to]); };
+function render(){
+  const v = (location.hash || '#impact').slice(1) || 'impact';
+  if (v !== lastView && lastView) prevView = lastView;
+  const L = IMPACT.find(x => x.id === v), M = MODS.find(m => m.id === v);
+  let html;
+  if (TOOLV[v]) html = isOpen('m1') ? TOOLV[v]() : module(MODS[0]);
+  else if (L) html = letter(L);
+  else if (M) html = module(M);
+  else if (v === 'trainings') html = trainings();
+  else if (v === 'tools') html = toolsView();
+  else if (v === 'about') html = about();
+  else html = impact();
+  const app = $('app');
+  app.innerHTML = `<div class="view">${html}</div>`;
+  const grp = (v === 'trainings' || M) ? 'T' : (v === 'tools' || TOOLV[v]) ? 'O' : 'I';
+  ['I','O','T'].forEach(k => $('tab' + k).classList.toggle('on', k === grp));
+  if (v !== lastView) window.scrollTo(0, 0);
+  lastView = v;
+  requestAnimationFrame(() => document.querySelectorAll('.meter i').forEach(i => i.style.width = i.style.getPropertyValue('--w')));
+  if ($('crange')) moveDot(cv);
+}
+function soft(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+/* ===== code sheet ===== */
+function openSheet(){ $('sheet').classList.add('open'); $('codeMsg').textContent = ''; $('code').value = ''; setTimeout(() => $('code').focus(), 50); }
+function closeSheet(){ $('sheet').classList.remove('open'); }
+$('codeBtn').addEventListener('click', openSheet);
+$('sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+$('codeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('code').value.trim().toUpperCase(); if (!v) return;
+  if (v === CONFIG.trainerCode.toUpperCase()) { S.trainer = true; save(); closeSheet(); toast('Trainer mode on: everything is open'); return render(); }
+  const hit = Object.keys(CONFIG.codes).find(k => CONFIG.codes[k].toUpperCase() === v);
+  if (!hit) { $('codeMsg').textContent = 'That code word does not open anything. Check the spelling.'; return; }
+  if (!S.unlocked.includes(hit)) S.unlocked.push(hit); save(); closeSheet();
+  toast(MODS.find(x => x.id === hit).title + ' is open!'); location.hash = hit; render();
+});
+
+/* ===== events ===== */
+const app = $('app');
+app.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, i = +t.dataset.i;
+  if (a === 'code') { e.preventDefault(); openSheet(); }
+  else if (a === 'fill') { const k = t.dataset.f; S.draft[k] = t.dataset.v; save(); const inp = $('f_' + k); if (inp) inp.value = t.dataset.v;
+    const nextK = KEYS.find(x => !S.draft[x].trim()); if (nextK && !qHelp) setActive(nextK); else refreshQuad(); }
+  else if (a === 'shuffle') { qEx = examples(qActive); refreshQuad(); }
+  else if (a === 'help') { qHelp = !qHelp; refreshQuad(); }
+  else if (a === 'check') { S.checks[i] = t.checked; save(); }
+  else if (a === 'saveq') { const d = S.draft; if (!KEYS.every(k => d[k].trim())) return toast('Fill in all four boxes first');
+    S.quads.unshift({ ...d, date: today() }); save(); toast('Quadrant saved'); soft(); }
+  else if (a === 'clearq') { S.draft = {q:'',p:'',c:'',a:''}; S.checks = [false,false,false]; qHelp = false; save(); setActiveSilently('q'); soft(); }
+  else if (a === 'loadq') { const q = S.quads[i]; S.draft = {q:q.q,p:q.p,c:q.c,a:q.a}; save(); window.scrollTo(0,0); render(); }
+  else if (a === 'delq') { S.quads.splice(i, 1); save(); soft(); }
+  else if (a === 'startrun') { S.run = { i:0, a:{} }; save(); window.scrollTo(0,0); render(); }
+  else if (a === 'ans') { const id = ORDER[S.run.i]; S.run.a[id] = +t.dataset.n; t.classList.add('on');
+    setTimeout(() => { if (!S.run) return; if (S.run.i < ORDER.length - 1) { S.run.i++; save(); render(); }
+      else { S.results.push({ date: today(), s: scoreRun(S.run.a) }); S.run = null; save(); window.scrollTo(0,0); render(); toast('Here is your IMPACT'); } }, 220); }
+  else if (a === 'qback') { if (S.run.i) { S.run.i--; save(); render(); } }
+  else if (a === 'quit') { save(); location.hash = 'm1'; toast('Saved. Pick up where you left off any time.'); }
+  else if (a === 'zone') { zone = i; card = null; soft(); }
+  else if (a === 'draw') { const L = pick(IMPACT).L; let t2 = pick(CHALLENGES[L][zone]); if (card && t2 === card.t) t2 = CHALLENGES[L][zone].find(c => c !== t2) || t2;
+    card = { L, z: zone, t: t2 }; cf++; soft(); }
+  else if (a === 'accept') { S.challenges.unshift({ ...card, date: today(), done:false }); card = null; save(); toast('Challenge accepted'); soft(); }
+  else if (a === 'donec') { S.challenges[i].done = !S.challenges[i].done; save(); soft(); if (S.challenges[i].done) toast('Nice. That is growth.'); }
+  else if (a === 'delc') { S.challenges.splice(i, 1); save(); soft(); }
+  else if (a === 'untrainer') { S.trainer = false; save(); render(); }
+  else if (a === 'wipe') { if (t.dataset.sure) { S = blank(); save(); toast('All answers cleared'); location.hash = 'impact'; render(); }
+    else { t.dataset.sure = '1'; t.textContent = 'Tap again to clear everything'; } }
+});
+app.addEventListener('focusin', e => { const k = e.target.dataset && e.target.dataset.f; if (k && e.target.tagName === 'INPUT' && k !== qActive) setActive(k); });
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f && t.tagName === 'INPUT') { S.draft[t.dataset.f] = t.value; save(); if (qHelp) refreshQuad(); else $('checks').hidden = !KEYS.every(k => S.draft[k].trim()); }
+  else if (t.id === 'proof') { S.proof = t.value; save(); }
+  else if (t.id === 'crange') { cv = +t.value; moveDot(cv); }
+});
+function setActiveSilently(k){ qActive = k; qEx = examples(k); }
+function setActive(k){ setActiveSilently(k); KEYS.forEach(x => { const b = $('b_' + x); if (b) b.classList.toggle('on', x === k); }); refreshQuad(); }
+function refreshQuad(){ const p = $('qpanel'); if (p) p.innerHTML = panelHTML(); const c = $('checks'); if (c) c.hidden = !KEYS.every(k => S.draft[k].trim()); }
+
+window.addEventListener('hashchange', render);
+render();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+}
+</script>
+</body>
+</html>

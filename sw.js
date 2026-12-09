@@ -1,6 +1,6 @@
 // GEMS Business Toolkit: keeps the app working offline.
 // Change VERSION whenever you publish an update, so phones fetch the new files.
-const VERSION = 'gbt-2026-12-08d';
+const VERSION = 'gbt-2026-12-09a';
 const FILES = ['./', './index.html', './logo.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
